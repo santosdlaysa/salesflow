@@ -1,0 +1,11 @@
+// Ponto único de importação da camada de API: `import { productsApi } from '@/api'`.
+export * from './types'
+export { ApiError, type ProblemDetails } from './client'
+export * from './auth'
+export * from './categories'
+export * from './products'
+export * from './customers'
+export * from './sales'
+export * from './stock'
+export * from './reports'
+export * from './audit'

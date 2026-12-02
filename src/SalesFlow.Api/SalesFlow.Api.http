@@ -1,0 +1,73 @@
+### SalesFlow API — use a extensão REST Client (ou o C# Dev Kit) e clique em "Send Request"
+@base = http://localhost:5290
+
+### 1) Login como administrador — copie o "token" da resposta para a variável abaixo
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@salesflow.local", "password": "Admin@123" }
+
+### Login como vendedor
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "vendedor@salesflow.local", "password": "Vendedor@123" }
+
+@token = COLE_O_TOKEN_AQUI
+
+### Usuário logado
+GET {{base}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Listar produtos (filtro opcional ?search=capinha)
+GET {{base}}/api/products
+Authorization: Bearer {{token}}
+
+### Cadastrar produto (admin)
+POST {{base}}/api/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Suporte veicular", "description": "Magnético", "costPrice": 12, "salePrice": 35, "initialStock": 8 }
+
+### Atualizar produto (admin)
+PUT {{base}}/api/products/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Capinha de silicone", "costPrice": 8, "salePrice": 22 }
+
+### Excluir produto (admin)
+DELETE {{base}}/api/products/5
+Authorization: Bearer {{token}}
+
+### Registrar venda com vários produtos
+POST {{base}}/api/sales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "productId": 1, "quantity": 5 },
+    { "productId": 2, "quantity": 3 }
+  ]
+}
+
+### Listar vendas (período opcional)
+GET {{base}}/api/sales?from=2026-12-01&to=2026-12-31
+Authorization: Bearer {{token}}
+
+### Repor estoque (admin)
+POST {{base}}/api/stock/replenish
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "productId": 1, "quantity": 10, "reason": "Compra do fornecedor" }
+
+### Histórico do estoque (admin)
+GET {{base}}/api/stock/movements?productId=1
+Authorization: Bearer {{token}}
+
+### Relatório financeiro (admin)
+GET {{base}}/api/reports/financial?from=2026-12-01&to=2026-12-31
+Authorization: Bearer {{token}}

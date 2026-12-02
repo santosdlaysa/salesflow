@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16
+    container_name: salesflow-db
+    environment:
+      POSTGRES_DB: salesflow
+      POSTGRES_USER: salesflow
+      POSTGRES_PASSWORD: salesflow
+    ports:
+      - "5450:5432"
+    volumes:
+      - salesflow-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salesflow -d salesflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    container_name: salesflow-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=salesflow;Username=salesflow;Password=salesflow"
+    ports:
+      - "8080:8080"
+    profiles: ["api"]  # só sobe com: docker compose --profile api up
+
+volumes:
+  salesflow-data:
