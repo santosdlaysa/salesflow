@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { authApi, type LoginInput, type Role } from '@/api'
 import { configureAuth } from '@/api/client'
 import { AuthContext, type AuthContextValue } from './auth-context'
@@ -23,7 +23,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient])
 
   // Conecta o cliente HTTP à sessão: token no header e logout em 401.
-  useEffect(() => {
+  // useLayoutEffect (e não useEffect): os efeitos dos filhos rodam antes dos do pai,
+  // então com useEffect as primeiras consultas de uma página aberta direto pela URL
+  // (ou após F5) sairiam sem token, receberiam 401 e deslogariam o usuário.
+  useLayoutEffect(() => {
     configureAuth({
       getToken: () => sessionRef.current?.token ?? null,
       onUnauthorized: () => {
